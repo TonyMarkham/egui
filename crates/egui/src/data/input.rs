@@ -670,12 +670,12 @@ impl std::fmt::Debug for Modifiers {
             shift,
             mac_cmd,
             command,
-            alt_left,
-            alt_right,
-            ctrl_left,
-            ctrl_right,
-            shift_left,
-            shift_right,
+            alt_left: _,
+            alt_right: _,
+            ctrl_left: _,
+            ctrl_right: _,
+            shift_left: _,
+            shift_right: _,
         } = *self;
 
         let mut debug = f.debug_struct("Modifiers");
@@ -977,6 +977,12 @@ impl Modifiers {
             shift,
             mac_cmd,
             command,
+            alt_left: _,
+            alt_right: _,
+            ctrl_left: _,
+            ctrl_right: _,
+            shift_left: _,
+            shift_right: _,
         } = *self;
 
         if alt && query.alt {
