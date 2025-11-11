@@ -795,34 +795,60 @@ impl State {
         let pressed = *state == winit::event::ElementState::Pressed;
 
         // Track left/right modifier keys from physical key codes BEFORE conversion
+        // Also generate Key events for modifier keys so applications can detect them
+        let mut modifier_key_event_generated = false;
         if let winit::keyboard::PhysicalKey::Code(keycode) = *physical_key {
-            match keycode {
+            let modifier_key = match keycode {
                 winit::keyboard::KeyCode::ShiftLeft => {
                     self.egui_input.modifiers.shift_left = pressed;
                     self.egui_input.modifiers.shift = self.egui_input.modifiers.shift_left || self.egui_input.modifiers.shift_right;
+                    Some(egui::Key::ShiftLeft)
                 }
                 winit::keyboard::KeyCode::ShiftRight => {
                     self.egui_input.modifiers.shift_right = pressed;
                     self.egui_input.modifiers.shift = self.egui_input.modifiers.shift_left || self.egui_input.modifiers.shift_right;
+                    Some(egui::Key::ShiftRight)
                 }
                 winit::keyboard::KeyCode::ControlLeft => {
                     self.egui_input.modifiers.ctrl_left = pressed;
                     self.egui_input.modifiers.ctrl = self.egui_input.modifiers.ctrl_left || self.egui_input.modifiers.ctrl_right;
+                    Some(egui::Key::ControlLeft)
                 }
                 winit::keyboard::KeyCode::ControlRight => {
                     self.egui_input.modifiers.ctrl_right = pressed;
                     self.egui_input.modifiers.ctrl = self.egui_input.modifiers.ctrl_left || self.egui_input.modifiers.ctrl_right;
+                    Some(egui::Key::ControlRight)
                 }
                 winit::keyboard::KeyCode::AltLeft => {
                     self.egui_input.modifiers.alt_left = pressed;
                     self.egui_input.modifiers.alt = self.egui_input.modifiers.alt_left || self.egui_input.modifiers.alt_right;
+                    Some(egui::Key::AltLeft)
                 }
                 winit::keyboard::KeyCode::AltRight => {
                     self.egui_input.modifiers.alt_right = pressed;
                     self.egui_input.modifiers.alt = self.egui_input.modifiers.alt_left || self.egui_input.modifiers.alt_right;
+                    Some(egui::Key::AltRight)
                 }
-                _ => {}
+                _ => None,
+            };
+            
+            // Generate Key event for modifier keys
+            if let Some(key) = modifier_key {
+                let physical_key = Some(key);
+                self.egui_input.events.push(egui::Event::Key {
+                    key,
+                    physical_key,
+                    pressed,
+                    repeat: false,
+                    modifiers: self.egui_input.modifiers,
+                });
+                modifier_key_event_generated = true;
             }
+        }
+
+        // If we already generated a modifier key event, skip the rest of the processing
+        if modifier_key_event_generated {
+            return;
         }
 
         let physical_key = if let winit::keyboard::PhysicalKey::Code(keycode) = *physical_key {
