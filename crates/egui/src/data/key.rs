@@ -188,6 +188,15 @@ pub enum Key {
     /// Android sends this key on Back button press.
     /// Does not work on Web.
     BrowserBack,
+
+    // ----------------------------------------------
+    // Modifier keys (for left/right distinction):
+    ControlLeft,
+    ControlRight,
+    AltLeft,
+    AltRight,
+    ShiftLeft,
+    ShiftRight,
     // When adding keys, remember to also update:
     // * crates/egui-winit/src/lib.rs
     // * Key::ALL
@@ -314,6 +323,13 @@ impl Key {
         Self::F35,
         // Navigation keys:
         Self::BrowserBack,
+        // Modifier keys:
+        Self::ControlLeft,
+        Self::ControlRight,
+        Self::AltLeft,
+        Self::AltRight,
+        Self::ShiftLeft,
+        Self::ShiftRight,
     ];
 
     /// Converts `"A"` to `Key::A`, `Space` to `Key::Space`, etc.
@@ -443,6 +459,13 @@ impl Key {
             "F35" => Self::F35,
 
             "BrowserBack" => Self::BrowserBack,
+
+            "ControlLeft" => Self::ControlLeft,
+            "ControlRight" => Self::ControlRight,
+            "AltLeft" => Self::AltLeft,
+            "AltRight" => Self::AltRight,
+            "ShiftLeft" => Self::ShiftLeft,
+            "ShiftRight" => Self::ShiftRight,
 
             _ => return None,
         })
@@ -599,6 +622,13 @@ impl Key {
             Self::F35 => "F35",
 
             Self::BrowserBack => "BrowserBack",
+
+            Self::ControlLeft => "ControlLeft",
+            Self::ControlRight => "ControlRight",
+            Self::AltLeft => "AltLeft",
+            Self::AltRight => "AltRight",
+            Self::ShiftLeft => "ShiftLeft",
+            Self::ShiftRight => "ShiftRight",
         }
     }
 }
@@ -607,7 +637,7 @@ impl Key {
 fn test_key_from_name() {
     assert_eq!(
         Key::ALL.len(),
-        Key::BrowserBack as usize + 1,
+        Key::ShiftRight as usize + 1,
         "Some keys are missing in Key::ALL"
     );
 
