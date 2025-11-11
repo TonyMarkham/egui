@@ -794,6 +794,37 @@ impl State {
 
         let pressed = *state == winit::event::ElementState::Pressed;
 
+        // Track left/right modifier keys from physical key codes BEFORE conversion
+        if let winit::keyboard::PhysicalKey::Code(keycode) = *physical_key {
+            match keycode {
+                winit::keyboard::KeyCode::ShiftLeft => {
+                    self.egui_input.modifiers.shift_left = pressed;
+                    self.egui_input.modifiers.shift = self.egui_input.modifiers.shift_left || self.egui_input.modifiers.shift_right;
+                }
+                winit::keyboard::KeyCode::ShiftRight => {
+                    self.egui_input.modifiers.shift_right = pressed;
+                    self.egui_input.modifiers.shift = self.egui_input.modifiers.shift_left || self.egui_input.modifiers.shift_right;
+                }
+                winit::keyboard::KeyCode::ControlLeft => {
+                    self.egui_input.modifiers.ctrl_left = pressed;
+                    self.egui_input.modifiers.ctrl = self.egui_input.modifiers.ctrl_left || self.egui_input.modifiers.ctrl_right;
+                }
+                winit::keyboard::KeyCode::ControlRight => {
+                    self.egui_input.modifiers.ctrl_right = pressed;
+                    self.egui_input.modifiers.ctrl = self.egui_input.modifiers.ctrl_left || self.egui_input.modifiers.ctrl_right;
+                }
+                winit::keyboard::KeyCode::AltLeft => {
+                    self.egui_input.modifiers.alt_left = pressed;
+                    self.egui_input.modifiers.alt = self.egui_input.modifiers.alt_left || self.egui_input.modifiers.alt_right;
+                }
+                winit::keyboard::KeyCode::AltRight => {
+                    self.egui_input.modifiers.alt_right = pressed;
+                    self.egui_input.modifiers.alt = self.egui_input.modifiers.alt_left || self.egui_input.modifiers.alt_right;
+                }
+                _ => {}
+            }
+        }
+
         let physical_key = if let winit::keyboard::PhysicalKey::Code(keycode) = *physical_key {
             key_from_key_code(keycode)
         } else {

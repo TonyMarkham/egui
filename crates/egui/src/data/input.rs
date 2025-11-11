@@ -616,13 +616,16 @@ pub const NUM_POINTER_BUTTONS: usize = 5;
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct Modifiers {
     /// Either of the alt keys are down (option ⌥ on Mac).
+    /// This is a computed field: `alt_left || alt_right`
     pub alt: bool,
 
     /// Either of the control keys are down.
     /// When checking for keyboard shortcuts, consider using [`Self::command`] instead.
+    /// This is a computed field: `ctrl_left || ctrl_right`
     pub ctrl: bool,
 
     /// Either of the shift keys are down.
+    /// This is a computed field: `shift_left || shift_right`
     pub shift: bool,
 
     /// The Mac ⌘ Command key. Should always be set to `false` on other platforms.
@@ -633,6 +636,26 @@ pub struct Modifiers {
     /// This is so that egui can, for instance, select all text by checking for `command + A`
     /// and it will work on both Mac and Windows.
     pub command: bool,
+
+    // --- Left/Right distinction (new fields) ---
+
+    /// Left alt key is down (option ⌥ on Mac).
+    pub alt_left: bool,
+
+    /// Right alt key is down (option ⌥ on Mac).
+    pub alt_right: bool,
+
+    /// Left control key is down.
+    pub ctrl_left: bool,
+
+    /// Right control key is down.
+    pub ctrl_right: bool,
+
+    /// Left shift key is down.
+    pub shift_left: bool,
+
+    /// Right shift key is down.
+    pub shift_right: bool,
 }
 
 impl std::fmt::Debug for Modifiers {
@@ -647,6 +670,12 @@ impl std::fmt::Debug for Modifiers {
             shift,
             mac_cmd,
             command,
+            alt_left,
+            alt_right,
+            ctrl_left,
+            ctrl_right,
+            shift_left,
+            shift_right,
         } = *self;
 
         let mut debug = f.debug_struct("Modifiers");
@@ -676,46 +705,37 @@ impl Modifiers {
         shift: false,
         mac_cmd: false,
         command: false,
+        alt_left: false,
+        alt_right: false,
+        ctrl_left: false,
+        ctrl_right: false,
+        shift_left: false,
+        shift_right: false,
     };
 
     pub const ALT: Self = Self {
         alt: true,
-        ctrl: false,
-        shift: false,
-        mac_cmd: false,
-        command: false,
+        ..Self::NONE
     };
     pub const CTRL: Self = Self {
-        alt: false,
         ctrl: true,
-        shift: false,
-        mac_cmd: false,
-        command: false,
+        ..Self::NONE
     };
     pub const SHIFT: Self = Self {
-        alt: false,
-        ctrl: false,
         shift: true,
-        mac_cmd: false,
-        command: false,
+        ..Self::NONE
     };
 
     /// The Mac ⌘ Command key
     pub const MAC_CMD: Self = Self {
-        alt: false,
-        ctrl: false,
-        shift: false,
         mac_cmd: true,
-        command: false,
+        ..Self::NONE
     };
 
     /// On Mac: ⌘ Command key, elsewhere: Ctrl key
     pub const COMMAND: Self = Self {
-        alt: false,
-        ctrl: false,
-        shift: false,
-        mac_cmd: false,
         command: true,
+        ..Self::NONE
     };
 
     /// ```
@@ -741,6 +761,12 @@ impl Modifiers {
             shift: self.shift | rhs.shift,
             mac_cmd: self.mac_cmd | rhs.mac_cmd,
             command: self.command | rhs.command,
+            alt_left: self.alt_left | rhs.alt_left,
+            alt_right: self.alt_right | rhs.alt_right,
+            ctrl_left: self.ctrl_left | rhs.ctrl_left,
+            ctrl_right: self.ctrl_right | rhs.ctrl_right,
+            shift_left: self.shift_left | rhs.shift_left,
+            shift_right: self.shift_right | rhs.shift_right,
         }
     }
 
